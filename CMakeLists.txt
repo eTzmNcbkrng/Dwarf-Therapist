@@ -8,7 +8,7 @@ if(CMAKE_COMPILER_IS_GNUCC)
     set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Wall")
 endif()
 
-set(DT_VERSION "42.1.20")
+set(DT_VERSION "42.1.21")
 if(${DT_VERSION} MATCHES "^([0-9]+)\\.([0-9]+)\\.([0-9]+)(-(.*))?$")
     set(DT_VERSION_MAJOR ${CMAKE_MATCH_1})
     set(DT_VERSION_MINOR ${CMAKE_MATCH_2})
@@ -206,6 +206,13 @@ add_executable(DwarfTherapist WIN32 MACOSX_BUNDLE
     resources.qrc
     ${SOURCES})
 target_link_libraries(DwarfTherapist Qt5::Core Qt5::Gui Qt5::Widgets Qt5::Qml Qt5::Network Qt5::Concurrent ${LIBS})
+
+option(BUILD_TESTING "Build the Qt widget regression tests" OFF)
+if(BUILD_TESTING)
+    enable_testing()
+    include(tests/header_test.cmake)
+endif()
+
 if(UNIX)
     if(APPLE)
         set_target_properties(DwarfTherapist PROPERTIES
