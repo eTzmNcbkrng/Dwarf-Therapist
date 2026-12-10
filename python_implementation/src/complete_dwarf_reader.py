@@ -16,10 +16,7 @@ NOTA SOBRE VALORES SENTINELA:
     - wound.pain: -1 = sem dados de dor
 """
 
-import ctypes
-import ctypes.wintypes
 import struct
-import psutil
 import configparser
 import os
 import sys
@@ -30,6 +27,7 @@ from typing import Dict, List, Optional, Tuple, Any
 from dataclasses import dataclass, asdict, field
 from enum import IntEnum
 import logging
+from process_memory import ProcessMemory, find_df_pid, default_layout_file
 
 # Configurar logging
 logging.basicConfig(
@@ -189,51 +187,34 @@ class CompletelyDwarfData:
         return result
 
 class MemoryReader:
-    """Low-level memory reading utilities for Windows"""
-    
+    """Low-level memory reading utilities (Windows and Linux, via process_memory)"""
+
     def __init__(self):
-        self.kernel32 = ctypes.windll.kernel32
-        self.process_handle = None
+        self._proc = ProcessMemory()
         logger.info("MemoryReader inicializado")
-        
+
+    @property
+    def process_handle(self):
+        return self._proc.process_handle
+
     def open_process(self, pid: int) -> bool:
-        """Open process handle for memory operations"""
+        """Open process for memory operations"""
         logger.info(f"Tentando abrir processo PID {pid}")
-        access_rights = PROCESS_VM_READ | PROCESS_VM_WRITE | PROCESS_VM_OPERATION | PROCESS_QUERY_INFORMATION
-        self.process_handle = self.kernel32.OpenProcess(access_rights, False, pid)
-        
-        if self.process_handle:
-            logger.info(f"Processo {pid} aberto com sucesso. Handle: {self.process_handle}")
+        if self._proc.open(pid):
+            logger.info(f"Processo {pid} aberto com sucesso")
             return True
-        else:
-            error = ctypes.windll.kernel32.GetLastError()
-            logger.error(f"Falha ao abrir processo {pid}. Erro: {error}")
-            return False
-        
+        logger.error(f"Falha ao abrir processo {pid}")
+        return False
+
     def close_process(self):
         """Close process handle"""
-        if self.process_handle:
+        if self._proc.process_handle:
             logger.info("Fechando handle do processo")
-            self.kernel32.CloseHandle(self.process_handle)
-            self.process_handle = None
-            
+            self._proc.close()
+
     def read_memory(self, address: int, size: int) -> bytes:
         """Read raw memory from process"""
-        if not self.process_handle:
-            return b''
-            
-        buffer = ctypes.create_string_buffer(size)
-        bytes_read = ctypes.c_size_t()
-        
-        success = self.kernel32.ReadProcessMemory(
-            self.process_handle,
-            ctypes.c_void_p(address),
-            buffer,
-            size,
-            ctypes.byref(bytes_read)
-        )
-        
-        return buffer.raw if success else b''
+        return self._proc.read(address, size)
         
     def read_int32(self, address: int) -> int:
         """Read 32-bit integer from memory"""
@@ -853,30 +834,19 @@ class CompleteDFInstance:
         """Find running Dwarf Fortress process"""
         logger.info("Procurando processo do Dwarf Fortress...")
         
-        for proc in psutil.process_iter(['pid', 'name']):
-            try:
-                proc_name = proc.info['name'].lower()
-                if 'dwarf fortress' in proc_name or proc_name == 'dwarffortress.exe':
-                    self.pid = proc.info['pid']
-                    logger.info(f"Encontrado processo DF: {proc.info['name']} (PID {self.pid})")
-                    return True
-            except (psutil.NoSuchProcess, psutil.AccessDenied):
-                continue
-        
+        pid = find_df_pid()
+        if pid:
+            self.pid = pid
+            logger.info(f"Encontrado processo DF (PID {self.pid})")
+            return True
+
         logger.warning("Processo do Dwarf Fortress nao encontrado!")
         return False
-    
+
     @staticmethod
     def is_df_running() -> bool:
         """Verifica se o Dwarf Fortress esta rodando"""
-        for proc in psutil.process_iter(['name']):
-            try:
-                proc_name = proc.info['name'].lower()
-                if 'dwarf fortress' in proc_name or proc_name == 'dwarffortress.exe':
-                    return True
-            except (psutil.NoSuchProcess, psutil.AccessDenied):
-                continue
-        return False
+        return find_df_pid() is not None
         
     def connect(self) -> bool:
         """Connect to Dwarf Fortress process"""
@@ -895,68 +865,25 @@ class CompleteDFInstance:
         return True
         
     def _read_pe_header(self) -> bool:
-        """Read PE header to determine base address and architecture"""
+        """Determine pointer size and base address correction (PE on Windows, ELF on Linux)"""
         try:
-            import ctypes
-            from ctypes import wintypes
-            
-            psapi = ctypes.windll.psapi
-            hModules = (wintypes.HMODULE * 1024)()
-            process_handle = self.memory_reader.process_handle
-            cb = wintypes.DWORD()
-            
-            if psapi.EnumProcessModules(process_handle, hModules, ctypes.sizeof(hModules), ctypes.byref(cb)):
-                base_addr = hModules[0]
-                logger.info(f"Endereço base: 0x{base_addr:x}")
-            else:
+            info = self.memory_reader._proc.get_executable_info()
+            if not info:
                 return False
-                
-            # Ler DOS header
-            dos_header = self.memory_reader.read_memory(base_addr, 64)
-            if len(dos_header) < 64 or dos_header[:2] != b'MZ':
-                return False
-                
-            pe_offset = struct.unpack('<I', dos_header[60:64])[0]
-            pe_header = self.memory_reader.read_memory(base_addr + pe_offset, 24)
-            
-            if len(pe_header) < 24 or pe_header[:4] != b'PE\x00\x00':
-                return False
-                
-            machine_type = struct.unpack('<H', pe_header[4:6])[0]
-            
-            if machine_type == 0x8664:  # AMD64
-                self.pointer_size = 8
-                self.base_addr = base_addr - 0x140000000
-            elif machine_type == 0x14c:  # i386
-                self.pointer_size = 4
-                self.base_addr = base_addr - 0x400000
-            else:
-                self.pointer_size = 8
-                self.base_addr = base_addr - 0x140000000
-                
+            self.base_addr, self.pointer_size = info
+            logger.info(f"Correção de endereço base: 0x{self.base_addr:x}, ponteiro: {self.pointer_size} bytes")
             return True
         except Exception as e:
-            logger.error(f"Erro ao ler PE header: {e}")
+            logger.error(f"Erro ao ler cabeçalho do executável: {e}")
             return False
             
     def load_memory_layout(self, layout_file: Path = None) -> bool:
         """Load memory layout for current DF version"""
         if layout_file is None:
-            # Corrigir o caminho para os layouts de memória
-            layouts_dir = Path(__file__).parent.parent.parent / "share" / "memory_layouts" / "windows"
-            logger.info(f"Procurando layouts em: {layouts_dir}")
-            
-            if not layouts_dir.exists():
-                logger.error(f"Diretório de layouts não existe: {layouts_dir}")
+            layout_file = default_layout_file(Path(__file__).parent.parent.parent, self.pid)
+            if layout_file is None:
+                logger.error("Nenhum arquivo de layout encontrado para esta plataforma")
                 return False
-                
-            layout_files = list(layouts_dir.glob("*.ini"))
-            if not layout_files:
-                logger.error(f"Nenhum arquivo de layout encontrado em: {layouts_dir}")
-                return False
-                
-            # Usar o layout mais recente (ordenar por nome - versões mais recentes vêm por último)
-            layout_file = sorted(layout_files, key=lambda x: x.name)[-1]
             logger.info(f"Usando layout: {layout_file.name}")
             
         try:

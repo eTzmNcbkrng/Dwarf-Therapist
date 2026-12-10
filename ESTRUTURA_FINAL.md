@@ -1,117 +1,120 @@
-# Estrutura Final do Projeto - Dwarf Therapist
+# Final Project Structure - Dwarf Therapist
 
-## 📁 Organização Completa
+> 🌐 English | [Português](ESTRUTURA_FINAL.pt.md)
 
-O projeto foi reorganizado com uma estrutura profissional separando claramente o código C++ original da implementação Python:
+## 📁 Complete Layout
+
+The project was reorganised into a professional structure that clearly separates the original C++ code from the Python implementation:
 
 ```
 Dwarf-Therapist/
-├── 📁 src/                          # Código fonte C++/Qt5 original
-├── 📁 share/                        # Layouts de memória (.ini)
-├── 📁 resources/                    # Recursos do jogo (game_data.ini)
-├── 📁 scripts/                      # Scripts de build/deploy
-├── 📁 .github/                      # Instruções para AI
+├── 📁 src/                          # Original C++/Qt5 source code
+├── 📁 share/                        # Memory layouts (.ini)
+├── 📁 resources/                    # Game resources (game_data.ini)
+├── 📁 scripts/                      # Build/deploy scripts
+├── 📁 .github/                      # Instructions for AI
 │   └── copilot-instructions.md
-└── 📁 python_implementation/        # 🆕 IMPLEMENTAÇÃO PYTHON COMPLETA
-    ├── main.py                      # Script principal de execução
-    ├── setup.py                     # Instalação do pacote
-    ├── requirements.txt             # Dependências Python
-    ├── README.md                    # Documentação completa
-    ├── .gitignore                   # Exclusões do Git
-    ├── 📁 src/                      # Código fonte Python
-    │   ├── __init__.py              # Pacote Python
-    │   ├── complete_dwarf_reader.py # ⭐ Implementação principal
-    │   ├── dwarf_therapist_verbose.py # Versão com logging
-    │   └── dwarf_therapist_python.py  # Versão inicial
-    ├── 📁 analysis/                 # Scripts de análise
-    │   ├── analyze_json.py          # Análise estatística
-    │   ├── analyze_insights.py      # Geração de insights
-    │   ├── analyze_memory_data.py   # Análise layouts memória
-    │   └── complete_memory_analysis.py # Análise completa
-    ├── 📁 tools/                    # Ferramentas utilitárias
-    │   ├── decode_skills.py         # Decodificador habilidades
-    │   └── decode_professions.py    # Decodificador profissões
-    ├── 📁 data/                     # Dados extraídos
-    │   ├── complete_dwarves_data.json # Dataset completo (243 anões)
-    │   └── complete_memory_layout_analysis.json # Layouts analisados
-    ├── 📁 docs/                     # Documentação
-    │   ├── ANALISE_COMPLETA.md      # Relatório técnico completo
-    │   └── README_PROJETO.md        # Documentação projeto
-    └── 📁 logs/                     # Arquivos de log
+└── 📁 python_implementation/        # 🆕 COMPLETE PYTHON IMPLEMENTATION
+    ├── main.py                      # Main run script
+    ├── setup.py                     # Package installation
+    ├── requirements.txt             # Python dependencies
+    ├── README.md                    # Full documentation
+    ├── .gitignore                   # Git exclusions
+    ├── 📁 src/                      # Python source code
+    │   ├── __init__.py              # Python package
+    │   ├── complete_dwarf_reader.py # ⭐ Main implementation
+    │   ├── process_memory.py        # Windows/Linux process memory access
+    │   ├── dwarf_therapist_verbose.py # Version with logging
+    │   └── dwarf_therapist_python.py  # Initial version
+    ├── 📁 analysis/                 # Analysis scripts
+    │   ├── analyze_json.py          # Statistical analysis
+    │   ├── analyze_insights.py      # Insight generation
+    │   ├── analyze_memory_data.py   # Memory layout analysis
+    │   └── complete_memory_analysis.py # Full analysis
+    ├── 📁 tools/                    # Utility tools
+    │   ├── decode_skills.py         # Skills decoder
+    │   └── decode_professions.py    # Professions decoder
+    ├── 📁 data/                     # Extracted data
+    │   ├── complete_dwarves_data.json # Full dataset (243 dwarves)
+    │   └── complete_memory_layout_analysis.json # Analysed layouts
+    ├── 📁 docs/                     # Documentation
+    │   ├── ANALISE_COMPLETA.md      # Full technical report
+    │   └── README_PROJETO.md        # Project documentation
+    └── 📁 logs/                     # Log files
 ```
 
-## 🚀 Como Usar a Nova Estrutura
+## 🚀 How to Use the New Structure
 
-### Execução Rápida
-```powershell
+### Quick run
+```bash
 cd python_implementation
-python main.py all          # Executa pipeline completo
-python main.py read         # Só leitura
-python main.py analyze      # Só análise  
-python main.py decode       # Só decodificação
+python main.py all          # Runs the full pipeline
+python main.py read         # Read only
+python main.py analyze      # Analysis only
+python main.py decode       # Decoding only
 ```
 
-### Instalação como Pacote
-```powershell
+### Install as a package
+```bash
 cd python_implementation
-pip install -e .            # Instalação em modo desenvolvimento
+pip install -e .            # Development-mode install
 ```
 
-### Execução Individual
-```powershell
-# Leitura de dados
+### Individual runs
+```bash
+# Read data
 python src/complete_dwarf_reader.py
 
-# Análise estatística
+# Statistical analysis
 python analysis/analyze_json.py
 
-# Decodificação
+# Decoding
 python tools/decode_skills.py
 python tools/decode_professions.py
 ```
 
-## 📊 Benefícios da Reorganização
+## 📊 Benefits of the Reorganisation
 
-### ✅ Separação Clara
-- **C++ Original**: Mantido intacto na estrutura original
-- **Python Implementation**: Isolado com estrutura própria
-- **Documentação**: Centralizada e organizada
+### ✅ Clear separation
+- **Original C++**: kept intact in the original structure
+- **Python implementation**: isolated with its own structure
+- **Documentation**: centralised and organised
 
-### ✅ Estrutura Profissional
-- Pacotes Python com `__init__.py`
-- Setup.py para instalação
-- Requirements.txt para dependências
-- .gitignore apropriado
+### ✅ Professional structure
+- Python packages with `__init__.py`
+- `setup.py` for installation
+- `requirements.txt` for dependencies
+- Appropriate `.gitignore`
 
-### ✅ Facilidade de Uso
-- Script principal `main.py` para execução simples
-- Comandos intuitivos (`read`, `analyze`, `decode`, `all`)
-- Documentação clara em cada pasta
+### ✅ Ease of use
+- Main `main.py` script for simple execution
+- Intuitive commands (`read`, `analyze`, `decode`, `all`)
+- Clear documentation in each folder
 
-### ✅ Manutenibilidade
-- Código organizado por função
-- Análises separadas das implementações
-- Ferramentas isoladas em diretório próprio
-- Logs centralizados
+### ✅ Maintainability
+- Code organised by function
+- Analyses separate from implementations
+- Tools isolated in their own directory
+- Centralised logs
 
-## 🎯 Próximos Passos Sugeridos
+## 🎯 Suggested Next Steps
 
-1. **Desenvolvimento Incremental**: Adicionar novos recursos em pastas apropriadas
-2. **Testes**: Criar pasta `tests/` com testes unitários
-3. **CI/CD**: Configurar GitHub Actions para testes automáticos
-4. **Distribuição**: Publicar pacote no PyPI
-5. **GUI**: Implementar interface gráfica em `src/gui/`
+1. **Incremental development**: add new features in the appropriate folders
+2. **Tests**: create a `tests/` folder with unit tests
+3. **CI/CD**: set up GitHub Actions for automated tests
+4. **Distribution**: publish the package on PyPI
+5. **GUI**: implement a graphical interface in `src/gui/`
 
-## 📈 Impacto da Reorganização
+## 📈 Impact of the Reorganisation
 
-| Aspecto | Antes | Depois |
-|---------|-------|--------|
-| **Organização** | Arquivos misturados na raiz | Estrutura hierárquica clara |
-| **Execução** | Scripts individuais | Script principal unificado |
-| **Documentação** | Dispersa | Centralizada e estruturada |
-| **Manutenção** | Difícil localizar código | Pastas específicas por função |
-| **Colaboração** | Estrutura confusa | Padrões profissionais |
+| Aspect | Before | After |
+|--------|--------|-------|
+| **Organisation** | Files mixed in the root | Clear hierarchical structure |
+| **Execution** | Individual scripts | Unified main script |
+| **Documentation** | Scattered | Centralised and structured |
+| **Maintenance** | Hard to locate code | Specific folders per function |
+| **Collaboration** | Confusing structure | Professional standards |
 
 ---
 
-**Resultado**: Projeto transformado de conjunto de scripts experimentais em implementação Python profissional e bem estruturada, mantendo compatibilidade total com funcionalidades existentes.
+**Result**: the project went from a set of experimental scripts to a professional, well-structured Python implementation, keeping full compatibility with existing functionality.

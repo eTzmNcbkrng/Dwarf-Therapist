@@ -9,6 +9,7 @@ Analisa o arquivo game_data.ini para extrair e catalogar todos os tipos de thoug
 Thought_id no offset 0x000c corresponde aos IDs dos pensamentos catalogados aqui.
 """
 
+from pathlib import Path
 import os
 import sys
 import json
@@ -249,7 +250,7 @@ class ThoughtAnalyzer:
 
 def main():
     # Configuração
-    base_path = r"C:\Users\Eduardo\Documents\projetinhos\Dwarf-Therapist"
+    base_path = str(Path(__file__).resolve().parents[2])
     
     print("=" * 60)
     print("THOUGHT ANALYZER")

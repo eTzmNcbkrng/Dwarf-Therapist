@@ -1,52 +1,54 @@
 # Data Directory
 
-Esta pasta contém os dados extraídos e analisados do Dwarf Fortress.
+> 🌐 English | [Português](README.pt.md)
 
-## Estrutura
+This folder holds data extracted from, and analysed about, Dwarf Fortress.
+
+## Structure
 
 ```
 data/
-├── README.md                                    # Este arquivo
-├── complete_dwarves_data.json                   # Dataset principal (IGNORADO)
-├── complete_memory_layout_analysis.json         # Análise layouts (IGNORADO)
-└── dwarves_data.json                           # Dataset anterior (IGNORADO)
+├── README.md                                    # This file
+├── complete_dwarves_data.json                   # Main dataset (IGNORED)
+├── complete_memory_layout_analysis.json         # Layout analysis (IGNORED)
+└── dwarves_data.json                           # Earlier dataset (IGNORED)
 ```
 
-## Arquivos Principais
+## Main Files
 
 ### `complete_dwarves_data.json`
-- **Tamanho**: ~2.3MB (104.192 linhas)
-- **Conteúdo**: 243 anões com dados completos
-- **Estrutura**: JSON com metadata + array de dwarves
-- **Pontos de dados**: 8.280 pontos únicos
-- **Categorias**: habilidades, atributos, equipamentos, ferimentos
+- **Size**: ~2.3MB (104,192 lines)
+- **Contents**: 243 dwarves with complete data
+- **Structure**: JSON with metadata + array of dwarves
+- **Data points**: 8,280 unique points
+- **Categories**: skills, attributes, equipment, wounds
 
 ### `complete_memory_layout_analysis.json`
-- **Tamanho**: ~195KB
-- **Conteúdo**: Análise completa dos layouts de memória
-- **Cobertura**: 77 versões diferentes do Dwarf Fortress
-- **Plataformas**: Windows, Linux, macOS
+- **Size**: ~195KB
+- **Contents**: Complete analysis of the memory layouts
+- **Coverage**: 77 different Dwarf Fortress versions
+- **Platforms**: Windows, Linux, macOS
 
 ## Git Ignore
 
-Os arquivos JSON são ignorados pelo git devido ao tamanho e natureza sensível (dados de processo).
+The JSON files are ignored by git because of their size and sensitive nature (process data).
 
-Para gerar os dados:
+To generate the data:
 ```bash
 python ../src/complete_dwarf_reader.py
 ```
 
-Para analisar os dados:
+To analyse the data:
 ```bash
 python ../analysis/analyze_json_simple.py
 ```
 
-## Formatos Suportados
+## Supported Formats
 
-- **JSON**: Formato principal para intercâmbio
-- **CSV**: Exportação disponível via scripts de análise
-- **Pickle**: Cache para análises complexas (não commitado)
+- **JSON**: main interchange format
+- **CSV**: export available through the analysis scripts
+- **Pickle**: cache for complex analyses (not committed)
 
-## Segurança
+## Security
 
-⚠️ **Importante**: Estes arquivos contêm dados extraídos da memória do processo Dwarf Fortress. Não devem ser compartilhados publicamente por questões de privacidade e segurança.
+⚠️ **Important**: These files contain data extracted from the memory of the Dwarf Fortress process. They should not be shared publicly for privacy and security reasons.

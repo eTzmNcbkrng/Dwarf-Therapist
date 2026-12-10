@@ -13,7 +13,7 @@ def main():
     print("=== ANÁLISE AVANÇADA DE COORDENADAS E GEOGRAFIA ===\n")
     
     # 1. Examinar world_data dos exports JSON existentes
-    exports_dir = Path(r'C:\Users\Eduardo\Documents\projetinhos\Dwarf-Therapist\python_implementation\exports')
+    exports_dir = Path(__file__).resolve().parents[2] / 'python_implementation' / 'exports'
     
     world_data_files = list(exports_dir.glob('world_data_analysis_*.json'))
     
@@ -46,7 +46,7 @@ def main():
     # 2. Analisar arquivos de memory layout especificamente para world/site offsets
     print("\n=== ANÁLISE DOS MEMORY LAYOUTS ===")
     
-    layouts_dir = Path(r'C:\Users\Eduardo\Documents\projetinhos\Dwarf-Therapist\share\memory_layouts')
+    layouts_dir = Path(__file__).resolve().parents[2] / 'share' / 'memory_layouts'
     
     # Buscar offsets relacionados a world e sites
     world_offsets = {}
@@ -81,7 +81,7 @@ def main():
     # 3. Examinar código fonte para estruturas de coordenadas
     print("\n=== ANÁLISE DO CÓDIGO FONTE ===")
     
-    src_dir = Path(r'C:\Users\Eduardo\Documents\projetinhos\Dwarf-Therapist\src')
+    src_dir = Path(__file__).resolve().parents[2] / 'src'
     
     coordinate_structures = []
     
@@ -134,7 +134,7 @@ def main():
     print("\n=== OFFSETS ESPECÍFICOS DE LOCALIZAÇÃO ===")
     
     try:
-        comprehensive_file = r'C:\Users\Eduardo\Documents\projetinhos\Dwarf-Therapist\python_implementation\exports\comprehensive_offsets_20251029_001658.json'
+        comprehensive_file = str(Path(__file__).resolve().parents[2] / 'python_implementation' / 'exports' / 'comprehensive_offsets_20251029_001658.json')
         
         with open(comprehensive_file, 'r', encoding='utf-8') as f:
             comprehensive_data = json.load(f)

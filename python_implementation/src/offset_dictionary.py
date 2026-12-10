@@ -10,6 +10,7 @@ Este script gera uma documentação completa de todos os offsets disponíveis
 organizados por categoria (dwarf, squad, item, etc.).
 """
 
+from pathlib import Path
 import os
 import sys
 import json
@@ -370,7 +371,7 @@ class OffsetDictionaryAnalyzer:
 
 def main():
     # Configuração
-    base_path = r"C:\Users\Eduardo\Documents\projetinhos\Dwarf-Therapist"
+    base_path = str(Path(__file__).resolve().parents[2])
     
     print("=" * 60)
     print("OFFSET DICTIONARY ANALYZER")

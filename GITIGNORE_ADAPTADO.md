@@ -1,32 +1,28 @@
-# 🛡️ .gitignore Adaptado - Dwarf Therapist
+# 🛡️ Adapted .gitignore - Dwarf Therapist
 
-## ✅ Adaptação Completa Realizada
+> 🌐 English | [Português](GITIGNORE_ADAPTADO.pt.md)
 
-O sistema de .gitignore foi **completamente adaptado** para o projeto Dwarf Therapist com implementação Python, cobrindo tanto o código C++/Qt5 original quanto a nova implementação Python.
+## ✅ Adaptation Complete
 
-## 📁 Estrutura de .gitignore
+The `.gitignore` setup was **fully adapted** for Dwarf Therapist with its Python implementation, covering both the original C++/Qt5 code and the new Python code.
 
-### 🎯 **/.gitignore** (Raiz do Projeto)
-Arquivo principal que cobre **todo o projeto**:
+## 📁 .gitignore Layout
 
 ```
 Dwarf-Therapist/
 ├── .gitignore                    # 🆕 MASTER GITIGNORE
 └── python_implementation/
-    └── .gitignore               # 🆕 ESPECÍFICO PYTHON
+    └── .gitignore               # 🆕 PYTHON-SPECIFIC
 ```
 
-## 🔧 **Categorias Cobertas**
+## 🔧 **Categories Covered**
 
-### 📦 **C++/Qt5 Build System**
+### 📦 **C++/Qt5 build system**
 ```gitignore
-# CMake & Build
 build*/
 CMakeCache.txt
 CMakeFiles/
 *.cmake
-
-# Qt5 specific
 *.pro.user
 moc_*.cpp
 qrc_*.cpp
@@ -34,167 +30,122 @@ ui_*.h
 *.qm
 ```
 
-### 🐍 **Python Implementation**
+### 🐍 **Python implementation**
 ```gitignore
-# Python runtime
 __pycache__/
 *.py[cod]
 build/
 dist/
 *.egg-info/
-
-# Virtual environments
 venv/
 .venv/
 env/
 ```
 
-### 🎮 **Dwarf Fortress Specific**
+### 🎮 **Dwarf Fortress specific**
 ```gitignore
-# Game data
 saves/
 *.dat
 *.sav
 world*.sav
-
-# Memory dumps
 *.dmp
 *.bin
 memory_dumps/
 df_memory_*.bin
 ```
 
-### 📊 **Project Data & Analysis**
+### 📊 **Project data & analysis**
 ```gitignore
-# Data files (large JSON datasets)
 data/*.json
 !data/sample_*.json
 !data/README.md
-
-# Analysis outputs
 analysis/output/
 *.pkl
 *.pickle
-
-# Logs
 *.log
 logs/*.log
 !logs/README.md
 ```
 
-### 💻 **Development Tools**
+### 💻 **Development tools**
 ```gitignore
-# IDEs
 .vscode/
 .idea/
 *.swp
-
-# Testing
 .pytest_cache/
 .coverage
 htmlcov/
-
-# Documentation builds
 docs/_build/
 ```
 
-### 🔒 **Security & Configuration**
+### 🔒 **Security & configuration**
 ```gitignore
-# Environment variables
 .env
 .env.local
-
-# API keys & secrets
 secrets.json
 api_keys.txt
 *.key
 *.pem
-
-# Local config overrides
 config_local.*
 settings_local.*
 ```
 
-## 🎯 **Funcionalidades Específicas**
+## 🎯 **Specific Features**
 
-### ✅ **Proteção de Dados Sensíveis**
-- **JSONs grandes** ignorados (complete_dwarves_data.json ~2.3MB)
-- **Memory dumps** protegidos
-- **Logs de debug** não commitados
-- **Configurações locais** preservadas
+### ✅ Sensitive data protection
+- **Large JSONs** ignored (complete_dwarves_data.json ~2.3MB)
+- **Memory dumps** protected
+- **Debug logs** not committed
+- **Local configuration** preserved
 
-### ✅ **Preservação de Estrutura**
-- **READMEs** sempre incluídos (`!*/README.md`)
-- **Samples** preservados (`!data/sample_*.json`)
-- **Documentação** protegida
-- **Assets importantes** mantidos
+### ✅ Structure preservation
+- **READMEs** always included (`!*/README.md`)
+- **Samples** preserved (`!data/sample_*.json`)
+- **Documentation** protected
 
-### ✅ **Multi-Platform Support**
+### ✅ Multi-platform support
 - **Windows**: Thumbs.db, *.lnk, [Dd]esktop.ini
 - **macOS**: .DS_Store, .AppleDouble, Icon?
 - **Linux**: *~, .fuse_hidden*, .Trash-*
 
-### ✅ **Performance & Monitoring**
+### ✅ Performance & monitoring
 - **Profiling**: *.prof, *.pstats
 - **Benchmarks**: benchmark_*.json
 - **Memory usage**: memory_usage_*.csv
 - **Performance logs**: performance.log
 
-## 📋 **Arquivos Protegidos vs Incluídos**
+## 📋 **Ignored vs Included**
 
-### 🚫 **IGNORADOS** (Não commitados)
-- `data/*.json` - Datasets grandes
-- `logs/*.log` - Logs de execução
-- `build*/` - Arquivos de build
-- `__pycache__/` - Cache Python
-- `venv/` - Ambiente virtual
-- `*.tmp` - Arquivos temporários
+### 🚫 **IGNORED** (not committed)
+- `data/*.json` - large datasets
+- `logs/*.log` - execution logs
+- `build*/` - build files
+- `__pycache__/` - Python cache
+- `venv/` - virtual environment
+- `*.tmp` - temporary files
 
-### ✅ **INCLUÍDOS** (Commitados)
-- `data/README.md` - Documentação dos dados
-- `logs/README.md` - Documentação dos logs
-- `src/*.py` - Código fonte Python
-- `docs/` - Documentação do projeto
-- `requirements.txt` - Dependências
-- `setup.py` - Configuração do pacote
+### ✅ **INCLUDED** (committed)
+- `data/README.md` - data documentation
+- `logs/README.md` - log documentation
+- `src/*.py` - Python source code
+- `docs/` - project documentation
+- `requirements.txt` - dependencies
+- `setup.py` - package configuration
 
-## 🔍 **Verificação do Status**
+## 🎉 **Benefits**
 
-```bash
-# Status atual do git
-git status --porcelain
+| Aspect | ❌ Before | ✅ After |
+|--------|----------|----------|
+| **Coverage** | Basic C++ only | C++ + Python + DF-specific |
+| **Protection** | Builds ignored | Sensitive data + builds + logs |
+| **Organisation** | Simple list | Categorised and documented |
+| **Multi-platform** | Basic Windows | Windows + macOS + Linux |
+| **Security** | No secrets protection | APIs, keys, envs protected |
 
-# Resultados:
-M  .gitignore                           # ✅ Modificado
-M  python_implementation/.gitignore     # ✅ Modificado  
-A  python_implementation/data/README.md # ✅ Adicionado
-A  python_implementation/logs/README.md # ✅ Adicionado
-```
-
-## 🎉 **Benefícios Alcançados**
-
-| Aspecto | ❌ Antes | ✅ Depois |
-|---------|----------|-----------|
-| **Cobertura** | Apenas C++ básico | C++ + Python + DF específico |
-| **Proteção** | Builds ignorados | Dados sensíveis + builds + logs |
-| **Organização** | Lista simples | Categorizado e documentado |
-| **Multi-plataforma** | Windows básico | Windows + macOS + Linux |
-| **Segurança** | Sem proteção secrets | APIs, keys, envs protegidos |
-
-## 🚀 **Resultado Final**
-
-✅ **Sistema de .gitignore profissional** implementado  
-✅ **Proteção completa** de dados sensíveis  
-✅ **Suporte multi-plataforma** garantido  
-✅ **Documentação preservada** com READMEs  
-✅ **Performance otimizada** para desenvolvimento  
-
-O projeto agora tem **proteção robusta** contra commits acidentais de:
-- Datasets grandes (2.3MB+ JSONs)
-- Logs de desenvolvimento
-- Configurações locais
-- Secrets e APIs
-- Arquivos temporários
-- Builds e cache
-
-**Pronto para desenvolvimento colaborativo seguro!** 🛡️
+The project now has robust protection against accidentally committing:
+- Large datasets (2.3MB+ JSONs)
+- Development logs
+- Local configuration
+- Secrets and API keys
+- Temporary files
+- Builds and caches

@@ -32,10 +32,22 @@ logger = logging.getLogger(__name__)
 class PortraitFinder:
     """Busca informações de aparência/portrait na memória do DF"""
     
+    @staticmethod
+    def _default_portraits_path() -> Path:
+        """DF_PORTRAITS_PATH overrides; otherwise guess the default Steam install location."""
+        import os, sys
+        env = os.environ.get("DF_PORTRAITS_PATH")
+        if env:
+            return Path(env)
+        tail = Path("data/vanilla/vanilla_creatures_graphics/graphics/images/portraits")
+        if sys.platform.startswith("win"):
+            return Path(r"C:\Program Files (x86)\Steam\steamapps\common\Dwarf Fortress") / tail
+        return Path.home() / ".local/share/Steam/steamapps/common/Dwarf Fortress" / tail
+
     def __init__(self, df_instance: CompleteDFInstance):
         self.df = df_instance
         self.memory = df_instance.memory_reader
-        self.portraits_path = Path(r"C:\Program Files (x86)\Steam\steamapps\common\Dwarf Fortress\data\vanilla\vanilla_creatures_graphics\graphics\images\portraits")
+        self.portraits_path = self._default_portraits_path()
         
         logger.info(f"PortraitFinder inicializado")
         logger.info(f"Caminho dos portraits: {self.portraits_path}")

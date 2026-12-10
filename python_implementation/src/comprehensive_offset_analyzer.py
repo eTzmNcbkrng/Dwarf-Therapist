@@ -9,6 +9,7 @@ incluindo enums, valores possíveis, estruturas relacionadas e exemplos de uso.
 Este script gera um relatório ampliado com detalhes completos de cada offset.
 """
 
+from pathlib import Path
 import os
 import sys
 import json
@@ -889,7 +890,7 @@ class ComprehensiveOffsetAnalyzer:
         return md_file
 
 def main():
-    base_path = r"C:\Users\Eduardo\Documents\projetinhos\Dwarf-Therapist"
+    base_path = str(Path(__file__).resolve().parents[2])
     
     print("=" * 70)
     print("COMPREHENSIVE OFFSET ANALYZER")
