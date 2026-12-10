@@ -4,21 +4,22 @@ DF Version Scanner - Detecta versão e checksum do Dwarf Fortress em execução
 Para usar na criação de novos memory layouts para Dwarf Therapist
 """
 
-import ctypes
-import ctypes.wintypes
 import struct
 import psutil
 import hashlib
 import os
+import sys
 from pathlib import Path
 
-# Windows API constants
-PROCESS_VM_READ = 0x0010
-PROCESS_QUERY_INFORMATION = 0x0400
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
+from process_memory import (IS_LINUX, ProcessMemory, executable_md5,
+                            find_df_pid, platform_layout_dir)
+
+PLATFORM_TAG = "linux64" if IS_LINUX else "win64"
 
 def find_df_process():
     """Encontra o processo do Dwarf Fortress"""
-    df_names = ['dwarf fortress', 'dwarfort', 'dwarffortress', 'dwarfort.exe', 'dwarffortress.exe']
+    df_names = ['dwarf fortress', 'dwarfort', 'dwarffortress']
     
     for proc in psutil.process_iter(['pid', 'name', 'exe']):
         try:
@@ -32,6 +33,18 @@ def find_df_process():
         except (psutil.NoSuchProcess, psutil.AccessDenied):
             continue
     return None
+
+def calculate_checksum(exe_path, pid):
+    """Checksum como o DT usa: timestamp PE (Windows) ou MD5[:4] do executável (Linux)"""
+    if IS_LINUX:
+        md5 = executable_md5(pid)
+        if not md5:
+            return None, "Não foi possível ler /proc/<pid>/exe (permissão?)"
+        with open(f"/proc/{pid}/exe", "rb") as f:
+            elf_class = f.read(5)[4:5]
+        return int(md5, 16), {'architecture': 'x64' if elf_class == b'\x02' else 'x86',
+                              'num_sections': 0}
+    return calculate_pe_checksum(exe_path)
 
 def calculate_pe_checksum(exe_path):
     """Calcula o checksum do executável (mesmo método usado pelo DT)"""
@@ -71,66 +84,23 @@ def calculate_pe_checksum(exe_path):
         return None, str(e)
 
 def get_base_address(pid):
-    """Obtém o endereço base do processo"""
+    """Obtém a correção de endereço base do processo (Windows: PE; Linux: 0)"""
     try:
-        kernel32 = ctypes.windll.kernel32
-        psapi = ctypes.windll.psapi
-        
-        process_handle = kernel32.OpenProcess(
-            PROCESS_VM_READ | PROCESS_QUERY_INFORMATION, False, pid
-        )
-        
-        if not process_handle:
+        mem = ProcessMemory()
+        if not mem.open(pid):
             return None
-        
-        hModules = (ctypes.wintypes.HMODULE * 1024)()
-        cb = ctypes.wintypes.DWORD()
-        
-        if psapi.EnumProcessModules(process_handle, hModules, ctypes.sizeof(hModules), ctypes.byref(cb)):
-            base_addr = hModules[0]
-            kernel32.CloseHandle(process_handle)
-            return base_addr
-        
-        kernel32.CloseHandle(process_handle)
-        return None
+        try:
+            info = mem.get_executable_info()
+        finally:
+            mem.close()
+        return info[0] if info else None
     except Exception as e:
         print(f"Erro ao obter endereço base: {e}")
         return None
 
-def scan_for_known_patterns(pid, base_addr):
-    """Escaneia padrões conhecidos na memória para ajudar a localizar offsets"""
-    try:
-        kernel32 = ctypes.windll.kernel32
-        
-        process_handle = kernel32.OpenProcess(
-            PROCESS_VM_READ | PROCESS_QUERY_INFORMATION, False, pid
-        )
-        
-        if not process_handle:
-            return {}
-        
-        def read_memory(addr, size):
-            buffer = ctypes.create_string_buffer(size)
-            bytes_read = ctypes.c_size_t()
-            if kernel32.ReadProcessMemory(process_handle, addr, buffer, size, ctypes.byref(bytes_read)):
-                return buffer.raw[:bytes_read.value]
-            return b''
-        
-        results = {}
-        
-        # Tentar ler algumas regiões conhecidas
-        # Estas são heurísticas que podem ajudar na descoberta
-        
-        kernel32.CloseHandle(process_handle)
-        return results
-        
-    except Exception as e:
-        print(f"Erro ao escanear memória: {e}")
-        return {}
-
 def check_existing_layouts(checksum):
     """Verifica se já existe um layout para este checksum"""
-    layouts_dir = Path(__file__).parent.parent.parent / "share" / "memory_layouts" / "windows"
+    layouts_dir = platform_layout_dir(Path(__file__).resolve().parents[2])
     
     if not layouts_dir.exists():
         return None
@@ -149,7 +119,7 @@ def check_existing_layouts(checksum):
 def create_layout_template(checksum, info, output_path):
     """Cria um template de layout para a nova versão"""
     # Usar o layout mais recente como base
-    layouts_dir = Path(__file__).parent.parent.parent / "share" / "memory_layouts" / "windows"
+    layouts_dir = platform_layout_dir(Path(__file__).resolve().parents[2])
     
     # Encontrar o layout mais recente
     latest_layout = None
@@ -170,7 +140,7 @@ def create_layout_template(checksum, info, output_path):
     # Substituir informações do cabeçalho
     import re
     content = re.sub(r'checksum=0x[0-9a-fA-F]+', f'checksum=0x{checksum:08x}', content)
-    content = re.sub(r'version_name=.*', f'version_name=v0.53.10 win64 STEAM', content)
+    content = re.sub(r'version_name=.*', f'version_name=v0.53.10 {PLATFORM_TAG} STEAM', content)
     content = re.sub(r'complete=true', 'complete=false  ; TEMPLATE - offsets precisam ser atualizados!', content)
     
     # Adicionar comentário de aviso
@@ -221,7 +191,7 @@ def main():
     
     # 2. Calcular checksum
     print("[2] Calculando checksum do executável...")
-    checksum, info = calculate_pe_checksum(df_proc['exe'])
+    checksum, info = calculate_checksum(df_proc['exe'], df_proc['pid'])
     
     if checksum is None:
         print(f"    ERRO: {info}")
@@ -248,11 +218,11 @@ def main():
     print("[4] Obtendo endereço base do processo...")
     base_addr = get_base_address(df_proc['pid'])
     
-    if base_addr:
-        print(f"    Endereço base: 0x{base_addr:016x}")
+    if base_addr is not None:
+        print(f"    Correção de endereço base: 0x{base_addr:016x}")
         
         # Calcular offset adjustment para x64
-        if info['architecture'] == 'x64':
+        if not IS_LINUX and info['architecture'] == 'x64':
             adjustment = base_addr - 0x140000000
             print(f"    Ajuste para offsets: 0x{adjustment:x}")
     else:
@@ -261,7 +231,7 @@ def main():
     
     # 5. Criar template
     print("[5] Criar template de layout?")
-    output_path = Path(__file__).parent.parent.parent / "share" / "memory_layouts" / "windows" / f"v0.53.10-steam_win64.ini"
+    output_path = platform_layout_dir(Path(__file__).resolve().parents[2]) / f"v0.53.10-steam_{PLATFORM_TAG}.ini"
     
     response = input(f"    Criar template em {output_path.name}? (s/n): ").strip().lower()
     
@@ -285,7 +255,7 @@ def main():
     print("INFORMAÇÕES PARA DESCOBERTA DE OFFSETS:")
     print("=" * 60)
     print(f"Checksum para [info]: checksum=0x{checksum:08x}")
-    print(f"Version name sugerido: version_name=v0.53.10 win64 STEAM")
+    print(f"Version name sugerido: version_name=v0.53.10 {PLATFORM_TAG} STEAM")
     print()
     print("Recursos úteis:")
     print("- DFHack df-structures: github.com/DFHack/df-structures")

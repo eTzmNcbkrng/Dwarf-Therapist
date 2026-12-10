@@ -15,6 +15,7 @@ from datetime import datetime
 
 # Adicionar o caminho do complete_dwarf_reader
 sys.path.insert(0, str(Path(__file__).parent))
+from process_memory import default_layout_file, find_df_pid
 from complete_dwarf_reader import CompleteDFInstance, MemoryLayout
 
 # Configurar logging
@@ -51,7 +52,7 @@ class CoordinateArraysAnalyzer:
                 
             # Carregar layout de memória  
             current_dir = Path(__file__).parent
-            layout_path = current_dir.parent.parent / 'share' / 'memory_layouts' / 'windows' / 'v0.52.05-steam_win64.ini'
+            layout_path = default_layout_file(current_dir.parent.parent, find_df_pid())
             
             self.layout = MemoryLayout(layout_path)
             if not self.layout.addresses:

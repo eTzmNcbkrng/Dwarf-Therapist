@@ -8,7 +8,7 @@ import re
 
 def main():
     # Carregar dados
-    with open(r'c:\Users\Eduardo\Documents\projetinhos\Dwarf-Therapist\python_implementation\exports\comprehensive_offsets_20251029_001658.json', 'r', encoding='utf-8') as f:
+    with open(str(__import__('pathlib').Path(__file__).resolve().parent.parent / 'exports' / 'comprehensive_offsets_20251029_001658.json'), 'r', encoding='utf-8') as f:
         data = json.load(f)
     
     sections = data['sections']

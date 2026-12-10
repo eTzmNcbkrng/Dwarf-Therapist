@@ -5,8 +5,6 @@ Debug script para verificar leitura de memória em um dwarf específico
 
 import os
 import sys
-import psutil
-import ctypes
 import struct
 
 # Adicionar o diretório src ao path
@@ -15,30 +13,25 @@ src_dir = os.path.join(current_dir, 'src')
 sys.path.insert(0, src_dir)
 
 from complete_dwarf_reader import MemoryReader, MemoryLayout
+from process_memory import find_df_pid, default_layout_file
 
 def debug_dwarf_memory():
     """Debug da leitura de memória de um dwarf específico"""
     
     # Encontrar processo do Dwarf Fortress
-    df_processes = []
-    for proc in psutil.process_iter(['pid', 'name']):
-        try:
-            if 'dwarf' in proc.info['name'].lower() and 'fortress' in proc.info['name'].lower():
-                df_processes.append(proc.info)
-        except:
-            continue
-            
-    if not df_processes:
+    df_pid = find_df_pid()
+    if not df_pid:
         print("Dwarf Fortress não encontrado!")
         return
-        
-    df_pid = df_processes[0]['pid']
     print(f"Dwarf Fortress encontrado: PID {df_pid}")
     
     # Carregar layout
-    layout_path = os.path.join(current_dir, '..', 'share', 'memory_layouts', 'windows', 'v0.52.05-steam_win64.ini')
     from pathlib import Path
-    layout = MemoryLayout(Path(layout_path))
+    layout_path = default_layout_file(Path(current_dir).parent, df_pid)
+    if not layout_path:
+        print("Nenhum layout encontrado para esta plataforma!")
+        return
+    layout = MemoryLayout(layout_path)
     
     if not layout.offsets:
         print("Falha ao carregar layout!")

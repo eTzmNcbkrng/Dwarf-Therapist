@@ -5,8 +5,10 @@ Usa o dicionário de offsets para decodificar e explicar cada valor
 """
 
 import json
-import psutil
-import ctypes
+from pathlib import Path
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
+from process_memory import ProcessMemory, find_df_pid, platform_layout_dir
 import struct
 import logging
 import configparser
@@ -27,38 +29,23 @@ class GeographicMemoryReader:
     """Leitor de memória especializado em dados geográficos"""
     
     def __init__(self):
-        self.kernel32 = ctypes.windll.kernel32
-        self.process_handle = None
+        self._proc = ProcessMemory()
+        
+    @property
+    def process_handle(self):
+        return self._proc.process_handle
         
     def open_process(self, pid: int) -> bool:
         """Abrir processo para leitura de memória"""
-        access_rights = PROCESS_VM_READ | PROCESS_VM_OPERATION | PROCESS_QUERY_INFORMATION
-        self.process_handle = self.kernel32.OpenProcess(access_rights, False, pid)
-        return self.process_handle is not None
+        return self._proc.open(pid)
         
     def close_process(self):
         """Fechar handle do processo"""
-        if self.process_handle:
-            self.kernel32.CloseHandle(self.process_handle)
-            self.process_handle = None
+        self._proc.close()
             
     def read_memory(self, address: int, size: int) -> bytes:
         """Ler memória bruta"""
-        if not self.process_handle:
-            return b''
-            
-        buffer = ctypes.create_string_buffer(size)
-        bytes_read = ctypes.c_size_t()
-        
-        success = self.kernel32.ReadProcessMemory(
-            self.process_handle,
-            ctypes.c_void_p(address),
-            buffer,
-            size,
-            ctypes.byref(bytes_read)
-        )
-        
-        return buffer.raw if success else b''
+        return self._proc.read(address, size)
         
     def read_int32(self, address: int) -> int:
         """Ler inteiro 32-bit"""
@@ -164,14 +151,11 @@ class GeographicExtractor:
         
     def find_df_process(self) -> bool:
         """Encontrar processo do Dwarf Fortress"""
-        for proc in psutil.process_iter(['pid', 'name']):
-            try:
-                if 'dwarffortress' in proc.info['name'].lower() or 'dwarf fortress' in proc.info['name'].lower():
-                    self.pid = proc.info['pid']
-                    logger.info(f"Dwarf Fortress encontrado: PID {self.pid}")
-                    return True
-            except (psutil.NoSuchProcess, psutil.AccessDenied):
-                continue
+        pid = find_df_pid()
+        if pid:
+            self.pid = pid
+            logger.info(f"Dwarf Fortress encontrado: PID {self.pid}")
+            return True
                 
         logger.error("Dwarf Fortress não encontrado!")
         return False
@@ -185,30 +169,19 @@ class GeographicExtractor:
             logger.error(f"Falha ao abrir processo {self.pid}")
             return False
             
-        # Determinar base address
-        try:
-            from ctypes import wintypes
-            psapi = ctypes.windll.psapi
-            hModules = (wintypes.HMODULE * 1024)()
-            process_handle = self.memory_reader.process_handle
-            cb = wintypes.DWORD()
-            
-            if psapi.EnumProcessModules(process_handle, hModules, ctypes.sizeof(hModules), ctypes.byref(cb)):
-                self.base_addr = hModules[0]
-                logger.info(f"Base address: 0x{self.base_addr:x}")
-                return True
-            else:
-                logger.error("Falha ao obter base address")
-                return False
-                
-        except Exception as e:
-            logger.error(f"Erro ao determinar base address: {e}")
+        # Determinar correção de endereço base e tamanho de ponteiro
+        info = self.memory_reader._proc.get_executable_info()
+        if not info:
+            logger.error("Falha ao obter base address")
             return False
+        self.base_addr, self.pointer_size = info
+        logger.info(f"Base address: 0x{self.base_addr:x}")
+        return True
             
     def load_memory_layout(self) -> bool:
         """Carregar layout de memória"""
         try:
-            layouts_dir = Path(__file__).parent.parent / "share" / "memory_layouts" / "windows"
+            layouts_dir = platform_layout_dir(Path(__file__).parent.parent.parent)
             
             if not layouts_dir.exists():
                 logger.error(f"Diretório de layouts não existe: {layouts_dir}")

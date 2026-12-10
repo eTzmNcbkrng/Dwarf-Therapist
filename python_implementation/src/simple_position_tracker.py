@@ -10,9 +10,7 @@ from datetime import datetime
 from pathlib import Path
 from dataclasses import dataclass
 from typing import Dict, List, Tuple, Optional
-import ctypes
-from ctypes import wintypes
-import psutil
+from process_memory import ProcessMemory, find_df_pid
 
 # Setup básico de logging
 def setup_logging(log_file: str = "simple_position_tracker.log"):
@@ -34,35 +32,26 @@ class PositionReading:
     coordinates: Dict[str, Tuple[int, int, int]]  # offset -> (x, y, z)
 
 class SimpleMemoryReader:
-    """Leitor de memória simplificado"""
+    """Leitor de memória simplificado (Windows e Linux)"""
     
     def __init__(self):
-        self.process_handle = None
-        self.kernel32 = ctypes.windll.kernel32
+        self._proc = ProcessMemory()
+        
+    @property
+    def process_handle(self):
+        return self._proc.process_handle
         
     def find_df_process(self) -> Optional[int]:
         """Encontra o processo do Dwarf Fortress"""
-        for proc in psutil.process_iter(['pid', 'name']):
-            if proc.info['name'] == 'Dwarf Fortress.exe':
-                return proc.info['pid']
-        return None
+        return find_df_pid()
     
     def open_process(self, pid: int) -> bool:
         """Abre o processo para leitura"""
-        PROCESS_VM_READ = 0x0010
-        self.process_handle = self.kernel32.OpenProcess(PROCESS_VM_READ, False, pid)
-        return self.process_handle != 0
+        return self._proc.open(pid)
     
     def read_memory(self, address: int, size: int) -> bytes:
         """Lê memória do processo"""
-        buffer = ctypes.create_string_buffer(size)
-        bytes_read = ctypes.c_size_t()
-        
-        if self.kernel32.ReadProcessMemory(
-            self.process_handle, address, buffer, size, ctypes.byref(bytes_read)
-        ):
-            return buffer.raw[:bytes_read.value]
-        return b''
+        return self._proc.read(address, size)
     
     def read_int32(self, address: int) -> int:
         """Lê um inteiro de 32 bits"""
@@ -73,8 +62,7 @@ class SimpleMemoryReader:
     
     def close(self):
         """Fecha o handle do processo"""
-        if self.process_handle:
-            self.kernel32.CloseHandle(self.process_handle)
+        self._proc.close()
 
 class SimplePositionTracker:
     """Rastreador de posições simplificado"""
