@@ -57,8 +57,8 @@
 ## 📁 **ARQUIVOS GERADOS (Documentação Completa):**
 
 ### 📋 **Relatórios Principais:**
-1. **`RELATORIO_FINAL_MAPEAMENTO_MEMORIA_DF.md`** - 370 linhas - Documentação completa
-2. **`ESTATISTICAS_DETALHADAS.md`** - Estatísticas numéricas detalhadas  
+1. **`FINAL_DF_MEMORY_MAPPING_REPORT.pt.md`** - 370 linhas - Documentação completa
+2. **`DETAILED_STATISTICS.pt.md`** - Estatísticas numéricas detalhadas  
 3. **`comprehensive_offsets_20251029_001658.json`** - 56,463 linhas - Todos os offsets
 4. **`world_data_analysis_20251028_080348.json`** - 145,723 linhas - Dados geográficos
 5. **`thoughts_analysis_20251029_001051.json`** - 280 tipos de pensamentos

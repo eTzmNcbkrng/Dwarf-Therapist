@@ -204,7 +204,7 @@
 | `counters1` | `0x07e0` | 2016 | uint32 | 4 | Grupo 1 de contadores diversos (ações, eventos) |  |  |
 | `counters2` | `0x07fc` | 2044 | uint32 | 4 | Grupo 2 de contadores diversos |  |  |
 | `counters3` | `0x0958` | 2392 | uint32 | 4 | Grupo 3 de contadores diversos |  |  |
-| `current_job` | `0x04b8` | 1208 | unknown | variable | Ponteiro para estrutura do trabalho atual sendo executado |  |  |
+| `current_job` | `0x04b8` | 1208 | unknown | variable | Ponteiro para structure do trabalho atual sendo executado |  |  |
 | `curse` | `0x0820` | 2080 | unknown | variable | Informações sobre maldições ativas (vampirismo, licantropia) |  |  |
 | `curse_add_flags1` | `0x080c` | 2060 | bool | 1 | Flags adicionais relacionadas a maldições |  |  |
 | `custom_profession` | `0x0080` | 128 | unknown | variable | String customizada para profissão definida pelo jogador |  |  |

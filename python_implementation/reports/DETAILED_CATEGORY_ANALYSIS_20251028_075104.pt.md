@@ -1,12 +1,12 @@
 # 📊 ANÁLISE DETALHADA DE CATEGORIAS - WORLD_DATA DWARF FORTRESS
 
-*Relatório gerado em: 28/10/2025 07:51:52*
+*Relatório gerado em: 28/10/2025 07:51:04*
 
 ---
 
 ## 🎯 RESUMO EXECUTIVO
 
-Esta análise categoriza em profundidade todas as descobertas realizadas na estrutura `world_data` do Dwarf Fortress, revelando **2082 coordenadas**, **694 arrays** e **530 regiões** mapeadas.
+Esta análise categoriza em profundidade todas as descobertas realizadas na structure `world_data` do Dwarf Fortress, revelando **2082 coordenadas**, **694 arrays** e **530 regiões** mapeadas.
 
 ### 🏆 DESCOBERTAS PRINCIPAIS:
 - **🏰 Coordenadas da Fortaleza**: Posição (15,15,24) confirmada com 95%+ de confiança

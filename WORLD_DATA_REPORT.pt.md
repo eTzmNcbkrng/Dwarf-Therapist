@@ -2,7 +2,7 @@
 
 ## 📋 RESUMO EXECUTIVO
 
-O `world_data` é uma **estrutura central crítica** do Dwarf Fortress que contém informações globais sobre o mundo gerado, incluindo mapas, sites, geografia, clima e dados de localização. Localizada no endereço `0x142453de8` (v0.52.05 Steam Windows), esta estrutura é a **fonte primária** para extrair coordenadas e informações espaciais do jogo.
+O `world_data` é uma **structure central crítica** do Dwarf Fortress que contém informações globais sobre o mundo gerado, incluindo mapas, sites, geografia, clima e dados de localização. Localizada no endereço `0x142453de8` (v0.52.05 Steam Windows), esta structure é a **fonte primária** para extrair coordenadas e informações espaciais do jogo.
 
 ---
 
@@ -195,7 +195,7 @@ class WorldDataExplorer:
         start_ptr = read_pointer(sites_vector_addr)
         end_ptr = read_pointer(sites_vector_addr + 8)
         
-        # Para cada site, analisa estrutura
+        # Para cada site, analisa structure
         for site_addr in enumerate_sites():
             site_type = read_int16(site_addr + 0x80)
             if site_type == 0:  # Player fortress
@@ -248,7 +248,7 @@ biome_mapping = 0x????               # Mapeamento de biomas
 1. **Confirmar Coordenadas de Sites**: Validar offsets +0x04, +0x08 para X,Y globais
 2. **Mapear Dimensões**: Encontrar world_width e world_height
 3. **Explorar Nomes**: Melhorar extração de nomes de sites
-4. **Documentar Estruturas**: Criar mapa completo da estrutura de sites
+4. **Documentar Estruturas**: Criar mapa completo da structure de sites
 
 ### **MÉDIO PRAZO** (1-2 meses):
 1. **Mapas de Elevação**: Localizar e mapear grids de altura

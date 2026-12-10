@@ -1,5 +1,7 @@
 # 🛡️ .gitignore Adaptado - Dwarf Therapist
 
+> 🌐 [English](ADAPTED_GITIGNORE.md) | Português (original)
+
 ## ✅ Adaptação Completa Realizada
 
 O sistema de .gitignore foi **completamente adaptado** para o projeto Dwarf Therapist com implementação Python, cobrindo tanto o código C++/Qt5 original quanto a nova implementação Python.

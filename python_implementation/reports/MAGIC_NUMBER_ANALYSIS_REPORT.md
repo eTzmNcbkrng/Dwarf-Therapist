@@ -115,7 +115,7 @@ if(current_squad_id >= 0){
 
 ### 📄 **2.2. Análise de Categorias**
 
-**Arquivo:** `python_implementation/reports/ANALISE_CATEGORIAS_DETALHADA_20251028_075104.md` (linha 225)
+**Arquivo:** `python_implementation/reports/DETAILED_CATEGORY_ANALYSIS_20251028_075104.pt.md` (linha 225)
 ```
 - 4294967295: UINT32_MAX (-1 signed)
 ```
@@ -126,7 +126,7 @@ if(current_squad_id >= 0){
 
 ### 📄 **2.3. Estrutura Completa de Mapeamento**
 
-**Arquivo:** `python_implementation/docs/ESTRUTURA_COMPLETA_MAPEAMENTO.md` (linha 58)
+**Arquivo:** `python_implementation/docs/COMPLETE_STRUCTURE_MAPPING.pt.md` (linha 58)
 ```
 | `squad_id` | uint32 | 3 valores | 4294967295=None(237), 149(10), 125(4) |
 ```
@@ -558,7 +558,7 @@ FROM dwarves;
 3. `src/squad.cpp` - Lógica de atribuição de squads
 4. `src/squad.h` - Estrutura de squad
 5. `python_implementation/src/deep_category_analyzer.py` - Análise de padrões
-6. `python_implementation/docs/ESTRUTURA_COMPLETA_MAPEAMENTO.md` - Documentação
+6. `python_implementation/docs/COMPLETE_STRUCTURE_MAPPING.pt.md` - Documentação
 
 ### 📊 **Dados de Referência:**
 - Dataset: `complete_dwarves_data_20251118_214050.json`

@@ -8,7 +8,7 @@
 
 ## Visão Geral da Arquitetura de Dados
 
-O Dwarf Therapist lê dados diretamente da memória do Dwarf Fortress usando offsets definidos em arquivos INI. A estrutura principal segue esta hierarquia:
+O Dwarf Therapist lê dados diretamente da memória do Dwarf Fortress usando offsets definidos em arquivos INI. A structure principal segue esta hierarquia:
 
 ```
 ┌─────────────────────────────────────────────────────────────────┐
@@ -39,7 +39,7 @@ O Dwarf Therapist lê dados diretamente da memória do Dwarf Fortress usando off
 
 ## Estrutura de uma Unidade (Dwarf)
 
-Cada entrada no `creature_vector` aponta para uma estrutura de unidade:
+Cada entrada no `creature_vector` aponta para uma structure de unidade:
 
 ```
 Unit Struct (Dwarf)
@@ -260,7 +260,7 @@ activities_vector=0x14249eb70
 | labors | 0x0a98 | 0x0ab8 | +0x20 |
 | skill_rates | 0x08c0 | 0x08d8 | +0x18 |
 
-**Padrão observado:** A maioria dos offsets de dwarf aumentou entre 0x18-0x20 bytes, sugerindo adição de novos campos na estrutura de unidade.
+**Padrão observado:** A maioria dos offsets de dwarf aumentou entre 0x18-0x20 bytes, sugerindo adição de novos campos na structure de unidade.
 
 ---
 

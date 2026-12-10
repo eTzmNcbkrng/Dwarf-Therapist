@@ -1,8 +1,10 @@
 # Estrutura Final do Projeto - Dwarf Therapist
 
+> 🌐 [English](FINAL_STRUCTURE.md) | Português (original)
+
 ## 📁 Organização Completa
 
-O projeto foi reorganizado com uma estrutura profissional separando claramente o código C++ original da implementação Python:
+O projeto foi reorganizado com uma structure profissional separando claramente o código C++ original da implementação Python:
 
 ```
 Dwarf-Therapist/
@@ -73,8 +75,8 @@ python tools/decode_professions.py
 ## 📊 Benefícios da Reorganização
 
 ### ✅ Separação Clara
-- **C++ Original**: Mantido intacto na estrutura original
-- **Python Implementation**: Isolado com estrutura própria
+- **C++ Original**: Mantido intacto na structure original
+- **Python Implementation**: Isolado com structure própria
 - **Documentação**: Centralizada e organizada
 
 ### ✅ Estrutura Profissional
