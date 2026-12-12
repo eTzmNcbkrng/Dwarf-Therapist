@@ -396,6 +396,9 @@ void GridViewDialog::draw_column_context_menu(const QPoint &p) {
         a = m_attr->addAction(tr(att_pair.second.toLatin1()), this, SLOT(add_attribute_column()));
         a->setData(att_pair.first);
     }
+    a = m_attr->addAction(tr("Physical Average"), this, SLOT(add_attribute_column()));
+    a->setData(AT_PHYSICAL_AVERAGE);
+    a->setToolTip(tr("Average of Strength, Agility, Toughness, Endurance, Recuperation and Disease resistance."));
 
     //BELIEFS
     QMenu *m_belief = m_cmh->create_title_menu(m, tr("Belief"),tr("Belief columns show a read-only display of a dwarf's score in a particular Belief."));
@@ -714,7 +717,8 @@ void GridViewDialog::add_attribute_column() {
         return;
     QAction *a = qobject_cast<QAction*>(QObject::sender());
     ATTRIBUTES_TYPE type = static_cast<ATTRIBUTES_TYPE>(a->data().toInt());
-    new AttributeColumn(GameDataReader::ptr()->get_attribute_name(type), type, m_active_set, m_active_set);
+    new AttributeColumn(type == AT_PHYSICAL_AVERAGE ? tr("Physical Average") : GameDataReader::ptr()->get_attribute_name(type),
+                        type, m_active_set, m_active_set);
     draw_columns_for_set(m_active_set);
 }
 

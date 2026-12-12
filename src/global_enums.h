@@ -54,7 +54,8 @@ typedef enum {
     AT_MUSICALITY=15,
     AT_KINESTHETIC_SENSE=16,
     AT_EMPATHY=17,
-    AT_SOCIAL_AWARENESS=18
+    AT_SOCIAL_AWARENESS=18,
+    AT_PHYSICAL_AVERAGE=100 //pseudo attribute: average of strength..disease resistance
 } ATTRIBUTES_TYPE;
 
 typedef enum {

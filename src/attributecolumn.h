@@ -53,6 +53,8 @@ public slots:
 private:
     ATTRIBUTES_TYPE m_attribute_type;
     void refresh_sort(Dwarf *d, COLUMN_SORT_TYPE sType = CST_LEVEL);
+    QStandardItem *build_physical_average_cell(Dwarf *d);
+    float physical_average_rating(Dwarf *d, int *sum = 0);
 };
 
 #endif
